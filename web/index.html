@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Potrivire CV – stagii: demo interactiv</title>
+<meta name="claude:search" content="Demo interactiv al unui model de machine learning care potrivește CV-uri cu anunțuri de stagii și joburi. Alegi sau lipești un CV, vezi top anunțurile recomandate și muți cu glisoare greutățile celor cinci indicii ale modelului, cu precizia recalculată live pe CV-uri de test. Seamănă cu un panou de recomandare sau un motor de căutare pentru joburi.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fbfaf8,#221f1c);--ink:light-dark(#151412,#eeebe6);--soft:light-dark(#5c5852,#a9a39a);--line:light-dark(#cfcac2,#3a3631);--acc:light-dark(#c8371e,#f0674c);--ok:light-dark(#1f6f43,#5cc48a);--bar:light-dark(#9c968d,#6f6a62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Schibsted Grotesk',Arial,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:8px}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+.sub{color:var(--soft)}
+.tool{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;margin:20px 0 36px}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px}
+textarea{min-height:110px;resize:vertical}
+button{min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cvtext{font-size:14px;color:var(--soft);max-height:120px;overflow:auto;border-left:3px solid var(--line);padding-left:10px;margin-top:8px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;gap:4px 10px;margin:10px 0}
+.sl span{font-size:15px}.sl small{grid-column:1/-1;color:var(--soft);font-size:13px;margin-top:-4px}
+.sl b{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.mode{font-size:14px;padding:8px 10px;border-radius:4px;background:var(--bg);margin-top:10px}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:10px 6px;vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:3px;border:1px solid var(--line);margin-top:4px}
+.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.no{border-color:var(--acc);color:var(--acc)}
+.co{font-size:13px;color:var(--soft)}
+.contrib{display:flex;height:10px;margin-top:6px;border-radius:2px;overflow:hidden;background:var(--bg);max-width:260px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin:6px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:15px}
+.bar .t{height:22px;background:var(--bg);border-radius:2px;overflow:hidden}.bar .t div{height:100%;background:var(--bar)}
+.bar.hi .t div{background:var(--acc)}.bar.hi{font-weight:700}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 56px}.bar .t{grid-column:1/-1;grid-row:2}}
+.big{font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1;color:var(--acc)}
+.kpis{display:flex;flex-wrap:wrap;gap:28px;margin:10px 0}
+.kpis div span{display:block;font-size:14px;color:var(--soft)}
+section{margin:0 0 40px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+footer{padding-bottom:40px;color:var(--soft);font-size:14px}
+#load{padding:40px 0;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+<h1>Ce stagiu se potrivește cu acest CV?</h1>
+<p class="sub">Demo interactiv al proiectului final de Machine Learning: modelul ordonează 555 de anunțuri reale după cât de bine se potrivesc cu un CV. Mută greutățile celor 5 indicii și vezi cum se schimbă recomandările și precizia.</p>
+</header>
+<main>
+<div id="load">Se încarcă modelul și anunțurile…</div>
+<div class="tool" id="tool" hidden>
+<div class="panel">
+<h3>1 · Alege un CV</h3>
+<select id="cvsel" aria-label="Alege un CV"></select>
+<div class="cvtext" id="cvtext"></div>
+<label for="paste">sau lipește un CV (în engleză)</label>
+<textarea id="paste" placeholder="Ex.: Junior data analyst with SQL, Python, Excel, Power BI…"></textarea>
+<div class="row"><button class="pri" id="go">Analizează CV-ul lipit</button></div>
+<div class="mode" id="mode"></div>
+<h3 style="margin-top:20px">2 · Parametrii modelului</h3>
+<div id="sliders"></div>
+<div class="sl"><span>Câte recomandări (k)</span><b id="kv">5</b><input type="range" id="k" min="1" max="20" step="1" value="5" aria-label="Câte recomandări"></div>
+<div class="row">
+<button id="reset">Greutăți învățate</button>
+<button id="onlytext">Doar similaritatea textului</button>
+<button id="nottitle">Fără titlu</button>
+</div>
+</div>
+<div class="panel">
+<h3 id="rtitle">Top anunțuri recomandate</h3>
+<div class="legend" id="legend"></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Anunț</th><th class="n">Scor</th></tr></thead><tbody id="res"></tbody></table></div>
+</div>
+</div>
+
+<section id="live" hidden>
+<h2>Cât de bine merge cu acești parametri?</h2>
+<p class="sub">Recalculat la fiecare mișcare de glisor, pe 80 de CV-uri de test pe care modelul nu le-a văzut la antrenare (fiecare comparat cu toate cele 555 de anunțuri).</p>
+<div class="kpis">
+<div><b class="big" id="pk">–</b><span id="pklab">precision@5 cu parametrii tăi</span></div>
+<div><b class="big" style="color:var(--ink)" id="hk">–</b><span id="hklab">CV-uri cu cel puțin un anunț corect în top 5</span></div>
+</div>
+<div class="bars" id="cmp"></div>
+</section>
+
+<section id="nb" hidden>
+<div class="grid2">
+<div class="panel">
+<h2>Rezultatele din notebook</h2>
+<p class="sub">F1 pe 1.656 de perechi de test. Combinarea indiciilor bate orice similaritate singură.</p>
+<div class="bars" id="models"></div>
+</div>
+<div class="panel">
+<h2>Echitate pe domenii</h2>
+<p class="sub">Precision@5 pe domeniul CV-ului (200 de CV-uri de test). Domeniile cu puține anunțuri primesc recomandări slabe.</p>
+<div class="bars" id="fair"></div>
+</div>
+</div>
+</section>
+</main>
+<footer>Date publice: Kaggle Resume Dataset și job-descriptions (Hugging Face). „Potrivire” = același domeniu profesional. CV-urile în română sunt inventate și precalculate: au nevoie de modelul de embeddings, care nu rulează în browser. La un CV lipit, indiciul de sens (embeddings) e ținut neutru.</footer>
+
+<script src="core.js"></script>
+<script>
+{
+const NAMES={tfidf_cos:["Similaritatea textelor","cuvinte comune ponderate TF-IDF"],title_cos:["Similaritatea titlului","titlul anunțului vs. începutul CV-ului"],word_overlap:["Cuvinte-cheie comune","din cele 30 importante ale anunțului"],len_ratio:["Diferența de lungime","cât de diferite sunt ca lungime"],emb_cos:["Sens (embeddings)","similaritate semantică, multilingvă"]};
+const COLORS=["#c8371e","#e08a3c","#3a7ca5","#8c8a86","#6b4fa0"];
+const FIELD_RO={"INFORMATION-TECHNOLOGY":"IT","ACCOUNTANT":"Contabilitate","FINANCE":"Finanțe","BANKING":"Bănci","HEALTHCARE":"Sănătate","SALES":"Vânzări","BUSINESS-DEVELOPMENT":"Business development","HR":"HR","ADVOCATE":"Juridic","TEACHER":"Profesori","CHEF":"Bucătari","CONSTRUCTION":"Construcții","ENGINEERING":"Inginerie","PUBLIC-RELATIONS":"Relații publice","DIGITAL-MEDIA":"Digital media","FITNESS":"Fitness","DESIGNER":"Design","BPO":"BPO","CONSULTANT":"Consultanță","AGRICULTURE":"Agricultură","AUTOMOBILE":"Auto","APPAREL":"Îmbrăcăminte","ARTS":"Arte","AVIATION":"Aviație"};
+const fr=f=>FIELD_RO[f]||f;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=2)=>x.toFixed(d).replace(".",",");
+const $=id=>document.getElementById(id);
+let D,core,W,k=5,cur=null;
+
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;core=makeCore(D);W=D.coef.slice();init();}).catch(()=>{$("load").textContent="Datele nu s-au putut încărca. Reîncarcă pagina."});
+
+function init(){
+  $("load").hidden=true;$("tool").hidden=false;$("live").hidden=false;$("nb").hidden=false;
+  const ro=D.cvs.filter(c=>!c.field),test=D.cvs.filter(c=>c.field);
+  const groups={};test.forEach(c=>(groups[c.field]=groups[c.field]||[]).push(c));
+  let h='<optgroup label="CV-uri în română (inventate)">'+ro.map(c=>`<option value="${esc(c.id)}">${esc(c.id)}</option>`).join("")+"</optgroup>";
+  Object.keys(groups).sort((a,b)=>fr(a).localeCompare(fr(b))).forEach(f=>{h+=`<optgroup label="${esc(fr(f))}">`+groups[f].map((c,i)=>`<option value="${esc(c.id)}">${esc(fr(f))} · CV de test ${i+1}</option>`).join("")+"</optgroup>"});
+  $("cvsel").innerHTML=h;
+  $("sliders").innerHTML=D.features.map((f,i)=>`<div class="sl"><span><i style="display:inline-block;width:10px;height:10px;background:${COLORS[i]};margin-right:6px"></i>${NAMES[f][0]}</span><b id="wv${i}"></b><input type="range" id="w${i}" min="-1" max="2" step="0.05" aria-label="Greutate ${NAMES[f][0]}"><small>${NAMES[f][1]}</small></div>`).join("");
+  $("legend").innerHTML=D.features.map((f,i)=>`<span><i style="background:${COLORS[i]}"></i>${NAMES[f][0]}</span>`).join("");
+  D.features.forEach((f,i)=>$("w"+i).addEventListener("input",e=>{W[i]=+e.target.value;update()}));
+  $("k").addEventListener("input",e=>{k=+e.target.value;update()});
+  $("cvsel").addEventListener("change",pick);
+  $("go").addEventListener("click",()=>{const t=$("paste").value.trim();if(t.length<40){$("mode").textContent="Lipește un text mai lung (cel puțin câteva rânduri).";return}cur={id:"Lipit",field:null,text:t,F:core.featuresForText(t),pasted:true};$("cvtext").textContent=core.clean(t).slice(0,600);update()});
+  $("reset").addEventListener("click",()=>{W=D.coef.slice();update()});
+  $("onlytext").addEventListener("click",()=>{W=D.coef.map((c,i)=>i===0?1:0);update()});
+  $("nottitle").addEventListener("click",()=>{W=D.coef.slice();W[1]=0;update()});
+  staticCharts();pick();
+}
+function pick(){const id=$("cvsel").value;cur=D.cvs.find(c=>c.id===id);$("cvtext").textContent=cur.text;update()}
+const z=(x,i)=>(x-D.mean[i])/D.scale[i];
+function scoreRow(r,w){let s=D.intercept;for(let i=0;i<5;i++)s+=w[i]*z(r[i],i);return s}
+function topK(F,w,kk){return F.map((r,i)=>[scoreRow(r,w),i]).sort((a,b)=>b[0]-a[0]).slice(0,kk)}
+function update(){
+  W.forEach((v,i)=>{$("w"+i).value=v;$("wv"+i).textContent=fmt(v)});$("kv").textContent=k;
+  const field=cur.field;
+  $("mode").textContent=cur.pasted?"CV lipit: indiciile de text se calculează acum, în browser; sensul (embeddings) e neutru.":field?`CV de test, domeniu real: ${fr(field)}. Verde = anunț din același domeniu.`:"CV inventat în română: potrivirea vine mai ales din sens (embeddings), fiindcă anunțurile sunt în engleză.";
+  $("rtitle").textContent=`Top ${k} anunțuri recomandate`;
+  const top=topK(cur.F,W,k);
+  $("res").innerHTML=top.map(([s,i],n)=>{const j=core.jobs[i],r=cur.F[i];const parts=W.map((w,q)=>w*z(r[q],q));const pos=parts.map(p=>Math.max(p,0)),tot=pos.reduce((a,b)=>a+b,0)||1;
+    const tag=field?(j.field===field?`<span class="tag ok">✓ același domeniu · ${esc(fr(j.field))}</span>`:`<span class="tag no">alt domeniu · ${esc(fr(j.field))}</span>`):`<span class="tag">${esc(fr(j.field))}</span>`;
+    return `<tr><td>${n+1}</td><td><b>${esc(j.title)}</b><div class="co">${esc(j.company)}</div>${tag}<div class="contrib" title="Ce a împins scorul în sus">${pos.map((p,q)=>`<div style="width:${p/tot*100}%;background:${COLORS[q]}"></div>`).join("")}</div></td><td class="n">${Math.round(100/(1+Math.exp(-s)))}%</td></tr>`}).join("");
+  live();
+}
+function evalW(w,kk){let p=0,h=0;const test=D.cvs.filter(c=>c.field);for(const c of test){const t=topK(c.F,w,kk);const hits=t.filter(([,i])=>core.jobs[i].field===c.field).length;p+=hits/kk;h+=hits>0?1:0}return[p/test.length,h/test.length]}
+function live(){
+  const [p,h]=evalW(W,k),[p0]=evalW(D.coef,k);
+  const test=D.cvs.filter(c=>c.field);const rnd=test.reduce((s,c)=>s+(D.fieldShare[c.field]||0),0)/test.length;
+  $("pk").textContent=fmt(p);$("pklab").textContent=`precision@${k} cu parametrii tăi`;
+  $("hk").textContent=Math.round(h*100)+"%";$("hklab").textContent=`CV-uri cu cel puțin un anunț corect în top ${k}`;
+  const rows=[["Parametrii tăi",p,true],["Greutățile învățate de model",p0,false],["La întâmplare",rnd,false]];
+  $("cmp").innerHTML=rows.map(([n,v,hi])=>`<div class="bar${hi?" hi":""}"><span>${n}</span><div class="t"><div style="width:${v*100}%"></div></div><span class="v">${fmt(v)}</span></div>`).join("");
+}
+function staticCharts(){
+  const keep=["Dummy (stratified)","TF-IDF cosinus","Embeddings cosinus","Regresie logistică","Random Forest","XGBoost","XGBoost + embeddings","Regresie logistică + embeddings"];
+  const lab={"Dummy (stratified)":"Ghicit (Dummy)"};
+  const rs=D.results.filter(r=>keep.includes(r.model)).sort((a,b)=>a.F1-b.F1);
+  $("models").innerHTML=rs.map(r=>`<div class="bar${r.model==="Regresie logistică + embeddings"?" hi":""}"><span>${esc(lab[r.model]||r.model)}</span><div class="t"><div style="width:${r.F1/0.7*100}%"></div></div><span class="v">${fmt(r.F1)}</span></div>`).join("");
+  const bf=D.byField.slice().sort((a,b)=>b.p5-a.p5);
+  $("fair").innerHTML=bf.map(r=>`<div class="bar${r.p5<0.4?" hi":""}"><span>${esc(fr(r.domeniu))}</span><div class="t"><div style="width:${r.p5*100}%"></div></div><span class="v">${fmt(r.p5)}</span></div>`).join("");
+}
+}
+</script>
+</body>
+</html>
